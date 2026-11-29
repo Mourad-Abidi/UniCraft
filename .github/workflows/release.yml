@@ -34,8 +34,11 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
+
+      - name: Checkout Submodules
+        run: |
+          git submodule sync --recursive
+          git submodule update --init --recursive --remote || git submodule update --init --recursive || true
 
       - name: Install Rust Toolchain
         uses: dtolnay/rust-toolchain@stable
