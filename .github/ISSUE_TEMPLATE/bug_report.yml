@@ -1,0 +1,66 @@
+name: 🐛 Bug Report
+description: Create a report to help us fix a bug or unexpected behavior in UniCraft
+title: "[Bug]: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting an issue! Please fill out the form below with as much detail as possible.
+
+  - type: dropdown
+    id: workspace
+    attributes:
+      label: Affected Workspace
+      description: Which UniCraft workspace does this issue affect?
+      options:
+        - "UniCraft Shell / Application Bar / Switcher"
+        - "SolidCraft (MCAD)"
+        - "PCBCraft (ECAD)"
+        - "FieldCraft (SIMS)"
+        - "Shared AI Assistant"
+        - "Settings / Onboarding"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug Description
+      description: A clear and concise description of what the bug is.
+      placeholder: Describe what happened and what you expected to happen.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: Steps to reproduce the behavior.
+      placeholder: |
+        1. Open '...'
+        2. Click on '...'
+        3. Scroll down to '...'
+        4. See error
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment & System Info
+      description: Operating system, GPU, UniCraft version, Rust version (if built from source).
+      render: shell
+      placeholder: |
+        - OS: Linux / macOS / Windows 11
+        - UniCraft Version: v0.1.0
+        - GPU / Graphics Driver: NVIDIA / AMD / Apple Silicon / Intel
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Terminal / Console Output or Screenshots
+      description: Paste any error messages, panic traces, or attach screenshots.
+      render: shell

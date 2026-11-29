@@ -1,0 +1,48 @@
+name: 💡 Feature Request
+description: Suggest an idea or feature enhancement for UniCraft
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have an idea for UniCraft? We'd love to hear about it!
+
+  - type: dropdown
+    id: workspace
+    attributes:
+      label: Target Component / Workspace
+      description: Which area of UniCraft would benefit from this feature?
+      options:
+        - "UniCraft Shell / Platform Engine"
+        - "SolidCraft (MCAD)"
+        - "PCBCraft (ECAD)"
+        - "FieldCraft (SIMS)"
+        - "AI Assistant / Tool Calling"
+        - "Cross-Domain Interoperability / Exchange"
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: Is your feature request related to a problem or limitation?
+      placeholder: I am always frustrated when...
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: Describe the solution you'd like to see implemented.
+      placeholder: A clear and concise description of what you want to happen.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternative Approaches
+      description: Describe any alternative solutions or features you've considered.
