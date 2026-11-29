@@ -1,0 +1,216 @@
+[workspace]
+resolver = "3"
+members = [
+    "unicraft-shared",
+    "unicraft",
+    "apps/solidcraft/crates/*",
+    "apps/solidcraft/crates/kernel/services",
+    "apps/solidcraft/apps/*",
+    "apps/solidcraft/solidcore/crates/*",
+    "apps/pcbcraft/crates/*",
+    "apps/pcbcraft/apps/*",
+    "apps/fieldcraft/crates/*",
+    "apps/fieldcraft/apps/*",
+]
+exclude = [
+    "apps/solidcraft/solidcore",
+    "apps/solidcraft/vendor",
+    "apps/pcbcraft/vendor",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+publish = false
+authors = ["UniCraft Contributors"]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+too_many_arguments = "allow"
+type_complexity = "allow"
+neg_cmp_op_on_partial_ord = "allow"
+
+[workspace.dependencies]
+unicraft-shared = { path = "unicraft-shared" }
+
+# FieldCraft workspace dependencies
+fieldcraft-model = { path = "apps/fieldcraft/crates/model" }
+fieldcraft-parallel = { path = "apps/fieldcraft/crates/parallel" }
+fieldcraft-geometry = { path = "apps/fieldcraft/crates/geometry" }
+fieldcraft-mesh = { path = "apps/fieldcraft/crates/mesh" }
+fieldcraft-decks = { path = "apps/fieldcraft/crates/decks" }
+fieldcraft-io = { path = "apps/fieldcraft/crates/io" }
+fieldcraft-fem = { path = "apps/fieldcraft/crates/fem" }
+fieldcraft-solver = { path = "apps/fieldcraft/crates/solver" }
+fieldcraft-explicit = { path = "apps/fieldcraft/crates/explicit" }
+fieldcraft-lbm = { path = "apps/fieldcraft/crates/lbm" }
+fieldcraft-engine = { path = "apps/fieldcraft/crates/engine" }
+fieldcraft-testkit = { path = "apps/fieldcraft/crates/testkit" }
+fieldcraft-render = { path = "apps/fieldcraft/crates/render" }
+fieldcraft-ui-egui = { path = "apps/fieldcraft/crates/ui-egui" }
+fieldcraft-mcp = { path = "apps/fieldcraft/crates/mcp" }
+fieldcraft-update = { path = "apps/fieldcraft/crates/update" }
+fieldcraft-gpu = { path = "apps/fieldcraft/crates/gpu" }
+fieldcraft-lbm-gpu = { path = "apps/fieldcraft/crates/lbm-gpu" }
+fieldcraft-mesh-gpu = { path = "apps/fieldcraft/crates/mesh-gpu" }
+
+# PCBCraft workspace dependencies
+pcbcraft-app = { path = "apps/pcbcraft/crates/app" }
+pcbcraft-chrome = { path = "apps/pcbcraft/crates/chrome" }
+pcbcraft-engine = { path = "apps/pcbcraft/crates/engine" }
+pcbcraft-kicad = { path = "apps/pcbcraft/crates/kicad" }
+pcbcraft-mcp = { path = "apps/pcbcraft/crates/mcp" }
+pcbcraft-storage = { path = "apps/pcbcraft/crates/storage" }
+pcbcraft-units = { path = "apps/pcbcraft/crates/units" }
+pcbcraft-geometry = { path = "apps/pcbcraft/crates/geometry" }
+
+# SolidCraft workspace dependencies
+craft-plugin = { path = "apps/solidcraft/crates/craft-plugin" }
+craft-plugin-wasm = { path = "apps/solidcraft/crates/craft-plugin-wasm" }
+solidcraft-geom = { path = "apps/solidcraft/crates/geom" }
+solidcraft-profile = { path = "apps/solidcraft/crates/profile" }
+solidcraft-develop = { path = "apps/solidcraft/crates/develop" }
+solidcraft-sketch = { path = "apps/solidcraft/crates/sketch" }
+solidcraft-kernel = { path = "apps/solidcraft/crates/kernel" }
+solidcraft-kernel-services = { path = "apps/solidcraft/crates/kernel/services" }
+solidcraft-kernel-api = { path = "apps/solidcraft/crates/kernel-api" }
+solidcraft-smlib = { path = "apps/solidcraft/crates/smlib" }
+solidcraft-render = { path = "apps/solidcraft/crates/render" }
+solidcraft-dynamics = { path = "apps/solidcraft/crates/dynamics" }
+solidcraft-gpu = { path = "apps/solidcraft/crates/gpu" }
+solidcraft-doc = { path = "apps/solidcraft/crates/doc" }
+solidcraft-format = { path = "apps/solidcraft/crates/format" }
+solidcraft-io = { path = "apps/solidcraft/crates/io" }
+solidcraft-design-preview = { path = "apps/solidcraft/crates/design-preview" }
+solidcraft-icon-svg = { path = "apps/solidcraft/crates/icon-svg" }
+solidcraft-engine = { path = "apps/solidcraft/crates/engine" }
+solidcraft-ui-egui = { path = "apps/solidcraft/crates/ui-egui", default-features = false }
+solidcraft-ui-kit = { path = "apps/solidcraft/crates/ui-kit" }
+solidcraft-panel-layout = { path = "apps/solidcraft/crates/panel-layout" }
+solidcraft-look = { path = "apps/solidcraft/crates/look" }
+solidcraft-ui-registry = { path = "apps/solidcraft/crates/ui-registry" }
+solidcraft-color = { path = "apps/solidcraft/crates/color" }
+solidcraft-display-units = { path = "apps/solidcraft/crates/display-units" }
+solidcraft-ui-text = { path = "apps/solidcraft/crates/ui-text" }
+solidcraft-theme = { path = "apps/solidcraft/crates/theme" }
+solidcraft-viewport = { path = "apps/solidcraft/crates/viewport" }
+solidcraft-views = { path = "apps/solidcraft/crates/views" }
+solidcraft-viewport-egui = { path = "apps/solidcraft/crates/viewport-egui" }
+solidcraft-viewport-gpu = { path = "apps/solidcraft/crates/viewport-gpu" }
+solidcraft-window-gpu = { path = "apps/solidcraft/crates/window-gpu" }
+solidcraft-space-mouse = { path = "apps/solidcraft/crates/space-mouse" }
+solidcraft-mcp = { path = "apps/solidcraft/crates/mcp" }
+solidcraft-mcp-server = { path = "apps/solidcraft/crates/mcp-server" }
+solidcraft-control = { path = "apps/solidcraft/crates/control" }
+solidcraft-control-egui = { path = "apps/solidcraft/crates/control-egui" }
+solidcraft-derive = { path = "apps/solidcraft/crates/derive" }
+solidcraft-3dx-client = { path = "apps/solidcraft/crates/threedx-client" }
+solidcore = { path = "apps/solidcraft/solidcore/crates/solidcore" }
+solidcore-convert = { path = "apps/solidcraft/solidcore/crates/solidcore-convert" }
+solidcore-record = { path = "apps/solidcraft/solidcore/crates/solidcore-record" }
+solidcore-ops = { path = "apps/solidcraft/solidcore/crates/solidcore-ops" }
+solidcore-step = { path = "apps/solidcraft/solidcore/crates/solidcore-step" }
+solidcore-cadir = { path = "apps/solidcraft/solidcore/crates/solidcore-cadir" }
+solidcore-tess = { path = "apps/solidcraft/solidcore/crates/solidcore-tess" }
+solidcraft-testkit = { path = "apps/solidcraft/crates/testkit" }
+
+# foundation dependencies
+robust = "1.2"
+unicode-general-category = "1"
+thiserror = "2"
+proc-macro2 = "1"
+quote = "1"
+syn = { version = "2", features = ["full"] }
+schemars = "1.2"
+serde_path_to_error = "0.1"
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+log = "0.4"
+num-complex = "0.4"
+libm = "0.2"
+skrifa = { version = "0.44", default-features = false, features = ["std"] }
+sha2 = "0.10"
+crc32fast = "1.5"
+ciborium = { version = "0.2", default-features = false, features = ["std"] }
+serde_bytes = "0.11"
+coset = "0.4"
+ed25519-dalek = { version = "2.1", default-features = false, features = ["std", "zeroize"] }
+pgp = { version = "=0.21.1", default-features = false, features = ["wasm"] }
+moxcms = { version = "0.8.1", default-features = false, features = ["extended_range"] }
+semver = "1"
+url = "2.5"
+spade = { version = "2.15", default-features = false, features = ["std"] }
+rayon = "1.12"
+sysinfo = { version = "0.40.1", default-features = false, features = ["system"] }
+zip = { version = "9", default-features = false, features = ["deflate"] }
+ruzstd = "0.9"
+quick-xml = "0.41"
+chardetng = "0.1"
+encoding_rs = "0.8"
+gltf = { version = "1.4", default-features = false, features = ["names"] }
+gethostname = "1"
+cadmpeg-core = "=0.6.12"
+cadmpeg-ir = "=0.6.12"
+cadmpeg-registry = { version = "=0.6.12", default-features = false, features = ["fcstd", "iges", "rhino", "step", "usd"] }
+ttf-parser = { version = "0.25", default-features = false, features = ["std", "variable-fonts"] }
+fontdb = { version = "0.24", default-features = false, features = ["std", "fs", "memmap"] }
+nix = { version = "0.31", default-features = false, features = ["signal", "user"] }
+image = { version = "0.25", default-features = false, features = ["png", "hdr"] }
+png = "0.18.1"
+weezl = "0.1.12"
+pdf-writer = "0.15"
+flate2 = "1.1"
+tiny-skia = { version = "0.12", default-features = false, features = ["std", "simd"] }
+resvg = { version = "0.50", default-features = false }
+toml = "1"
+
+egui = { version = "0.37", features = ["default_fonts"] }
+eframe = { version = "0.37", default-features = false, features = ["persistence"] }
+egui_kittest = "=0.37.0"
+web-time = "1"
+egui-wgpu = "0.37"
+wgpu = { version = "30", default-features = false, features = ["std", "wgsl"] }
+naga = { version = "30", default-features = false }
+pollster = "0.4"
+rfd = "0.17"
+
+[patch.crates-io]
+ecolor = { path = "apps/solidcraft/vendor/egui/crates/ecolor" }
+eframe = { path = "apps/solidcraft/vendor/egui/crates/eframe" }
+egui = { path = "apps/solidcraft/vendor/egui/crates/egui" }
+egui-wgpu = { path = "apps/solidcraft/vendor/egui/crates/egui-wgpu" }
+egui-winit = { path = "apps/solidcraft/vendor/egui/crates/egui-winit" }
+egui_glow = { path = "apps/solidcraft/vendor/egui/crates/egui_glow" }
+emath = { path = "apps/solidcraft/vendor/egui/crates/emath" }
+epaint = { path = "apps/solidcraft/vendor/egui/crates/epaint" }
+epaint_default_fonts = { path = "apps/solidcraft/vendor/egui/crates/epaint_default_fonts" }
+winit = { path = "apps/solidcraft/vendor/winit" }
+
+[patch."https://github.com/tangency-labs/solidcraft.git"]
+solidcraft-ui-text = { path = "apps/solidcraft/crates/ui-text" }
+solidcraft-ui-kit = { path = "apps/solidcraft/crates/ui-kit" }
+solidcraft-ui-registry = { path = "apps/solidcraft/crates/ui-registry" }
+solidcraft-theme = { path = "apps/solidcraft/crates/theme" }
+solidcraft-look = { path = "apps/solidcraft/crates/look" }
+solidcraft-geom = { path = "apps/solidcraft/crates/geom" }
+solidcraft-gpu = { path = "apps/solidcraft/crates/gpu" }
+solidcraft-render = { path = "apps/solidcraft/crates/render" }
+solidcraft-viewport = { path = "apps/solidcraft/crates/viewport" }
+solidcraft-viewport-egui = { path = "apps/solidcraft/crates/viewport-egui" }
+solidcraft-viewport-gpu = { path = "apps/solidcraft/crates/viewport-gpu" }
+solidcraft-kernel = { path = "apps/solidcraft/crates/kernel" }
+solidcraft-doc = { path = "apps/solidcraft/crates/doc" }
+solidcraft-io = { path = "apps/solidcraft/crates/io" }
+solidcraft-engine = { path = "apps/solidcraft/crates/engine" }
+solidcore = { path = "apps/solidcraft/solidcore/crates/solidcore" }
+solidcore-convert = { path = "apps/solidcraft/solidcore/crates/solidcore-convert" }
+solidcore-ops = { path = "apps/solidcraft/solidcore/crates/solidcore-ops" }
+solidcore-record = { path = "apps/solidcraft/solidcore/crates/solidcore-record" }
+solidcore-step = { path = "apps/solidcraft/solidcore/crates/solidcore-step" }
+solidcore-tess = { path = "apps/solidcraft/solidcore/crates/solidcore-tess" }

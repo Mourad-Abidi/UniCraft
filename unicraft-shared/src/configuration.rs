@@ -1,0 +1,266 @@
+//! Central UniCraft configuration and preferences.
+
+use crate::events::WorkspaceType;
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+use std::fs;
+use std::path::PathBuf;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ThemeMode {
+    Dark,
+    Light,
+    System,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum GridStyle {
+    Lines,
+    Dots,
+    Mesh,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum UiDensity {
+    Compact,
+    Normal,
+    Comfortable,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum MousePreset {
+    SolidCraft,
+    KiCad,
+    Blender,
+    SolidWorks,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AppearanceConfig {
+    pub theme_mode: ThemeMode,
+    pub primary_accent: [u8; 3],
+    pub dark_background: [u8; 3],
+    pub light_background: [u8; 3],
+}
+
+impl Default for AppearanceConfig {
+    fn default() -> Self {
+        Self {
+            theme_mode: ThemeMode::Dark,
+            primary_accent: [0, 162, 232],
+            dark_background: [24, 28, 36],
+            light_background: [240, 242, 245],
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BackgroundGridConfig {
+    pub show_grid: bool,
+    pub grid_spacing: f32,
+    pub grid_scale: f32,
+    pub grid_style: GridStyle,
+    pub custom_background_color: [u8; 3],
+    pub use_custom_background: bool,
+}
+
+impl Default for BackgroundGridConfig {
+    fn default() -> Self {
+        Self {
+            show_grid: true,
+            grid_spacing: 10.0,
+            grid_scale: 1.0,
+            grid_style: GridStyle::Lines,
+            custom_background_color: [30, 34, 42],
+            use_custom_background: false,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FontsTypographyConfig {
+    pub font_family: String,
+    pub ui_font_size: f32,
+    pub text_scale: f32,
+}
+
+impl Default for FontsTypographyConfig {
+    fn default() -> Self {
+        Self {
+            font_family: "Inter, System-UI, sans-serif".to_string(),
+            ui_font_size: 13.0,
+            text_scale: 1.0,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct InterfaceScaleConfig {
+    pub ui_scale: f32,
+    pub icon_scale: f32,
+    pub density: UiDensity,
+}
+
+impl Default for InterfaceScaleConfig {
+    fn default() -> Self {
+        Self {
+            ui_scale: 1.0,
+            icon_scale: 1.0,
+            density: UiDensity::Normal,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NavigationConfig {
+    pub mouse_preset: MousePreset,
+    pub invert_zoom: bool,
+    pub rotate_sensitivity: f32,
+    pub pan_sensitivity: f32,
+}
+
+impl Default for NavigationConfig {
+    fn default() -> Self {
+        Self {
+            mouse_preset: MousePreset::SolidCraft,
+            invert_zoom: false,
+            rotate_sensitivity: 1.0,
+            pan_sensitivity: 1.0,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AiAssistantConfig {
+    pub provider: String,
+    pub api_key: String,
+    pub model: String,
+    pub auto_context: bool,
+    pub confirm_destructive: bool,
+}
+
+impl Default for AiAssistantConfig {
+    fn default() -> Self {
+        Self {
+            provider: "Local MCP / On-Device".to_string(),
+            api_key: String::new(),
+            model: "default".to_string(),
+            auto_context: true,
+            confirm_destructive: true,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ProjectsFilesConfig {
+    pub default_project_dir: PathBuf,
+    pub autosave_enabled: bool,
+    pub autosave_interval_secs: u64,
+}
+
+impl Default for ProjectsFilesConfig {
+    fn default() -> Self {
+        let default_dir = std::env::var_os("HOME")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from("."));
+        Self {
+            default_project_dir: default_dir.join("UniCraftProjects"),
+            autosave_enabled: true,
+            autosave_interval_secs: 30,
+        }
+    }
+}
+
+/// Central UniCraft application settings.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UniCraftConfig {
+    pub first_launch: bool,
+    pub default_workspace: WorkspaceType,
+    pub active_workspace: WorkspaceType,
+
+    /// Application load/unload and enable status.
+    pub solidcraft_enabled: bool,
+    pub pcbcraft_enabled: bool,
+    pub fieldcraft_enabled: bool,
+    pub load_on_startup: HashMap<String, bool>,
+
+    pub appearance: AppearanceConfig,
+    pub background_grid: BackgroundGridConfig,
+    pub fonts: FontsTypographyConfig,
+    pub scale: InterfaceScaleConfig,
+    pub navigation: NavigationConfig,
+    pub ai_assistant: AiAssistantConfig,
+    pub projects: ProjectsFilesConfig,
+}
+
+impl Default for UniCraftConfig {
+    fn default() -> Self {
+        let mut load_on_startup = HashMap::new();
+        load_on_startup.insert("SolidCraft".to_string(), true);
+        load_on_startup.insert("PCBCraft".to_string(), true);
+        load_on_startup.insert("FieldCraft".to_string(), true);
+
+        Self {
+            first_launch: true,
+            default_workspace: WorkspaceType::SolidCraft,
+            active_workspace: WorkspaceType::SolidCraft,
+
+            solidcraft_enabled: true,
+            pcbcraft_enabled: true,
+            fieldcraft_enabled: true,
+            load_on_startup,
+
+            appearance: AppearanceConfig::default(),
+            background_grid: BackgroundGridConfig::default(),
+            fonts: FontsTypographyConfig::default(),
+            scale: InterfaceScaleConfig::default(),
+            navigation: NavigationConfig::default(),
+            ai_assistant: AiAssistantConfig::default(),
+            projects: ProjectsFilesConfig::default(),
+        }
+    }
+}
+
+impl UniCraftConfig {
+    pub fn config_path() -> PathBuf {
+        if let Some(config_dir) = std::env::var_os("UNICRAFT_CONFIG_DIR") {
+            PathBuf::from(config_dir).join("unicraft_settings.json")
+        } else if let Some(home) = std::env::var_os("HOME") {
+            PathBuf::from(home)
+                .join(".config")
+                .join("unicraft")
+                .join("unicraft_settings.json")
+        } else {
+            PathBuf::from("unicraft_settings.json")
+        }
+    }
+
+    pub fn load() -> Self {
+        let path = Self::config_path();
+        if path.exists() {
+            if let Ok(content) = fs::read_to_string(&path) {
+                if let Ok(config) = serde_json::from_str::<Self>(&content) {
+                    return config;
+                }
+            }
+        }
+        Self::default()
+    }
+
+    pub fn save(&self) -> Result<(), std::io::Error> {
+        let path = Self::config_path();
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        let json = serde_json::to_string_pretty(self)?;
+        fs::write(path, json)
+    }
+
+    pub fn is_workspace_enabled(&self, workspace: WorkspaceType) -> bool {
+        match workspace {
+            WorkspaceType::SolidCraft => self.solidcraft_enabled,
+            WorkspaceType::PcbCraft => self.pcbcraft_enabled,
+            WorkspaceType::FieldCraft => self.fieldcraft_enabled,
+        }
+    }
+}
