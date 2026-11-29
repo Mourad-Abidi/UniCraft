@@ -1,3 +1,4 @@
+
 name: UniCraft Release Pipeline
 
 on:
@@ -6,27 +7,42 @@ on:
       - 'v*'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: unicraft-release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
+
+  # ==========================================
+  # BUILD FOUR PLATFORM PACKAGES IN PARALLEL
+  # ==========================================
   build-release:
-    name: Build & Package (${{ matrix.target }})
+    name: Build (${{ matrix.target }})
     runs-on: ${{ matrix.os }}
+
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             target: x86_64-unknown-linux-gnu
             archive: unicraft-linux-x86_64.tar.gz
             binary: unicraft
-          - os: windows-latest
+
+          - os: windows-2025
             target: x86_64-pc-windows-msvc
             archive: unicraft-windows-x86_64.zip
             binary: unicraft.exe
-          - os: macos-latest
+
+          - os: macos-15
             target: aarch64-apple-darwin
             archive: unicraft-macos-aarch64.tar.gz
             binary: unicraft
-          - os: macos-13
+
+          - os: macos-15-intel
             target: x86_64-apple-darwin
             archive: unicraft-macos-x86_64.tar.gz
             binary: unicraft
@@ -34,11 +50,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
-
-      - name: Checkout Submodules
-        run: |
-          git submodule sync --recursive
-          git submodule update --init --recursive --remote || git submodule update --init --recursive || true
+        with:
+          submodules: recursive
 
       - name: Install Rust Toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -47,8 +60,10 @@ jobs:
 
       - name: Rust Cache
         uses: Swatinem/rust-cache@v2
+        with:
+          cache-targets: true
 
-      - name: Install Linux GUI Dependencies
+      - name: Install Linux Dependencies
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
@@ -63,36 +78,135 @@ jobs:
             libasound2-dev \
             pkg-config
 
-      - name: Build Optimized Release Binary
-        run: cargo build --release --target ${{ matrix.target }} -p unicraft
+      - name: Build Optimized Binary
+        run: cargo build --locked --release --target ${{ matrix.target }} -p unicraft
 
-      - name: Prepare Package Artifacts (Unix)
+      # --------------------------------------
+      # Unix packaging
+      # --------------------------------------
+      - name: Package Unix Build
         if: runner.os != 'Windows'
+        shell: bash
         run: |
           mkdir -p dist
-          cp target/${{ matrix.target }}/release/${{ matrix.binary }} dist/
-          cp README.md LICENSE-MIT 2>/dev/null || true
-          tar -czvf ${{ matrix.archive }} -C dist .
 
-      - name: Prepare Package Artifacts (Windows)
+          install -m 755 \
+            "target/${{ matrix.target }}/release/${{ matrix.binary }}" \
+            "dist/${{ matrix.binary }}"
+
+          cp README.md LICENSE-MIT dist/
+
+          tar -czf "${{ matrix.archive }}" -C dist .
+
+      # --------------------------------------
+      # Windows packaging
+      # --------------------------------------
+      - name: Package Windows Build
         if: runner.os == 'Windows'
+        shell: pwsh
         run: |
-          mkdir dist
-          copy target\${{ matrix.target }}\release\${{ matrix.binary }} dist\
-          powershell Compress-Archive -Path dist\* -DestinationPath ${{ matrix.archive }}
+          New-Item -ItemType Directory -Force -Path dist
 
+          Copy-Item `
+            "target\${{ matrix.target }}\release\${{ matrix.binary }}" `
+            "dist\"
+
+          Copy-Item README.md, LICENSE-MIT dist\
+
+          Compress-Archive `
+            -Path dist\* `
+            -DestinationPath "${{ matrix.archive }}" `
+            -Force
+
+      - name: Verify Package
+        shell: bash
+        run: |
+          test -s "${{ matrix.archive }}"
+
+      # --------------------------------------
+      # Upload build artifact
+      # --------------------------------------
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.archive }}
           path: ${{ matrix.archive }}
+          if-no-files-found: error
+          retention-days: 7
 
-      - name: Publish GitHub Release Asset
-        if: startsWith(github.ref, 'refs/tags/')
+  # ==========================================
+  # COLLECT AND VERIFY ALL BUILDS
+  # ==========================================
+  collect-release:
+    name: Collect Release Packages
+    needs: build-release
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Download All Packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: unicraft-*
+          path: dist
+          merge-multiple: true
+
+      - name: Verify All Packages
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          expected=4
+          actual=$(find dist -maxdepth 1 -type f \
+            -name 'unicraft-*' | wc -l)
+
+          if [ "$actual" -ne "$expected" ]; then
+            echo "Expected $expected packages, found $actual"
+            exit 1
+          fi
+
+          ls -lh dist/
+
+      - name: Generate SHA256 Checksums
+        run: |
+          cd dist
+          sha256sum unicraft-* > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Upload Final Release Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: unicraft-release-bundle
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+
+  # ==========================================
+  # PUBLISH ONE GITHUB RELEASE
+  # ==========================================
+  publish-release:
+    name: Publish GitHub Release
+    needs: collect-release
+    runs-on: ubuntu-24.04
+
+    if: startsWith(github.ref, 'refs/tags/')
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download Release Bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: unicraft-release-bundle
+          path: dist
+
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: ${{ matrix.archive }}
+          files: dist/*
           draft: false
           prerelease: false
+          generate_release_notes: true
+          fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
