@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-# UniCraft
-=======
 # UniCraft — Unified Engineering Suite
 
 [![UniCraft CI](https://github.com/UniCraft-Foundation/UniCraft/actions/workflows/ci.yml/badge.svg)](https://github.com/UniCraft-Foundation/UniCraft/actions/workflows/ci.yml)
@@ -35,7 +32,7 @@ cd UniCraft
 cargo build --release -p unicraft
 
 # Run UniCraft
-cargo run -p unicraft
+cargo run --release -p unicraft
 ```
 
 ## Cross-Platform Distribution & CI/CD Automation
