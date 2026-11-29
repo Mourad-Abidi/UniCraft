@@ -18,11 +18,94 @@ env:
 
 jobs:
 
-  # -----------------------------------------------
-  # Cross-platform compilation validation
-  # -----------------------------------------------
+  # ===============================================
+  # DETECT WHETHER RUST CI IS REQUIRED
+  # ===============================================
+  changes:
+    name: Detect Relevant Changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+
+    outputs:
+      rust: ${{ steps.filter.outputs.rust }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Detect Changed Files
+        uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            rust:
+              - '**/*.rs'
+              - '**/Cargo.toml'
+              - '**/Cargo.lock'
+              - 'Cargo.toml'
+              - 'Cargo.lock'
+              - 'rust-toolchain'
+              - 'rust-toolchain.toml'
+              - '.cargo/**'
+              - '**/build.rs'
+              - '**/build/**'
+              - '**/CMakeLists.txt'
+              - '**/*.cmake'
+              - '**/*.h'
+              - '**/*.hpp'
+              - '**/*.c'
+              - '**/*.cpp'
+              - '**/*.cc'
+              - '**/*.m'
+              - '**/*.mm'
+              - '**/*.metal'
+              - '**/*.glsl'
+              - '**/*.vert'
+              - '**/*.frag'
+              - '**/*.wgsl'
+              - '**/*.proto'
+              - '**/*.fbs'
+              - '**/*.toml'
+              - '**/*.yaml'
+              - '**/*.yml'
+              - '**/*.json'
+              - '**/*.xml'
+              - '**/*.gradle'
+              - '**/*.gradle.kts'
+              - '**/*.properties'
+              - '**/*.sh'
+              - '**/*.ps1'
+              - '**/*.bat'
+              - '**/*.py'
+              - '**/*.js'
+              - '**/*.ts'
+              - '**/*.tsx'
+              - '**/*.jsx'
+              - '**/*.html'
+              - '**/*.css'
+              - '**/*.scss'
+              - '**/*.sql'
+              - '**/*.lock'
+              - '.gitmodules'
+              - '.github/workflows/**'
+              - '.github/actions/**'
+              - 'Dockerfile*'
+              - 'docker-compose*'
+              - 'Makefile'
+              - 'justfile'
+
+  # ===============================================
+  # CROSS-PLATFORM COMPILATION VALIDATION
+  # ===============================================
   platform-check:
     name: Compile Check (${{ matrix.os }})
+    needs: changes
+    if: |
+      needs.changes.outputs.rust == 'true' ||
+      github.event_name == 'workflow_dispatch'
+
     runs-on: ${{ matrix.os }}
 
     strategy:
@@ -63,11 +146,16 @@ jobs:
       - name: Compile Check
         run: cargo check --locked -p unicraft-shared -p unicraft
 
-  # -----------------------------------------------
-  # Code quality and testing (Linux)
-  # -----------------------------------------------
+  # ===============================================
+  # CODE QUALITY AND TESTING (LINUX)
+  # ===============================================
   quality:
     name: Formatting, Clippy & Tests
+    needs: changes
+    if: |
+      needs.changes.outputs.rust == 'true' ||
+      github.event_name == 'workflow_dispatch'
+
     runs-on: ubuntu-latest
 
     steps:
@@ -106,3 +194,18 @@ jobs:
 
       - name: Run Tests
         run: cargo test --locked --all-targets -p unicraft-shared -p unicraft
+
+  # ===============================================
+  # DOCUMENTATION-ONLY CHANGE
+  # ===============================================
+  docs-only:
+    name: Documentation Only
+    needs: changes
+    if: |
+      needs.changes.outputs.rust != 'true' &&
+      github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Skip Rust Compilation
+        run: echo "Documentation or non-build files changed. Rust CI is not required."
