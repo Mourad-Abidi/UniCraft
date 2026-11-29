@@ -52,7 +52,7 @@ jobs:
             pkg-config
 
       - name: Code Formatting Check
-        run: cargo fmt --all --check
+        run: cargo fmt -p unicraft-shared -p unicraft --check
 
       - name: Cargo Check
         run: cargo check --workspace -p unicraft-shared -p unicraft

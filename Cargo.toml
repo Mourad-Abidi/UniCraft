@@ -98,6 +98,7 @@ solidcraft-ui-registry = { path = "apps/solidcraft/crates/ui-registry" }
 solidcraft-color = { path = "apps/solidcraft/crates/color" }
 solidcraft-display-units = { path = "apps/solidcraft/crates/display-units" }
 solidcraft-ui-text = { path = "apps/solidcraft/crates/ui-text" }
+solidcraft-ui-text-macros = { path = "apps/solidcraft/crates/ui-text" }
 solidcraft-theme = { path = "apps/solidcraft/crates/theme" }
 solidcraft-viewport = { path = "apps/solidcraft/crates/viewport" }
 solidcraft-views = { path = "apps/solidcraft/crates/views" }
